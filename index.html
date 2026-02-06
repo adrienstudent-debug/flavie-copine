@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Saint-Valentin 💜</title>
+
+  <style>
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #ffe4ec, #ffd1dc);
+      overflow:hidden;
+    }
+    .card{
+      background: rgba(255,255,255,.8);
+      border-radius: 24px;
+      padding: 30px 24px;
+      text-align:center;
+      width:min(520px, 90vw);
+      box-shadow: 0 20px 40px rgba(0,0,0,.15);
+    }
+    h1{
+      font-size: clamp(22px, 3.5vw, 32px);
+      margin-bottom: 10px;
+    }
+    .sub{
+      opacity:.7;
+      margin-bottom: 22px;
+    }
+    .buttons{
+      position:relative;
+      height:120px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:16px;
+    }
+    button{
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 999px;
+      border:none;
+      cursor:pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,.15);
+    }
+    #oui{
+      background:#7c3aed;
+      color:white;
+    }
+    #non{
+      position:absolute;
+      background:white;
+      border:1px solid rgba(0,0,0,.1);
+      left:50%;
+      transform: translateX(90px);
+    }
+    .hint{
+      font-size:14px;
+      opacity:.7;
+      min-height:20px;
+      margin-top: 10px;
+    }
+    .yay{
+      display:none;
+      font-size:28px;
+      font-weight:800;
+      margin-top:10px;
+    }
+    canvas{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+    }
+  </style>
+</head>
+
+<body>
+<canvas id="fx"></canvas>
+
+<div class="card">
+  <h1>💌 Flavie, veux-tu être ma Valentine ?</h1>
+  <p class="sub">Réfléchis bien… 😇</p>
+
+  <div class="buttons" id="zone">
+    <button id="oui">Oui</button>
+    <button id="non">Non</button>
+  </div>
+
+  <div class="hint" id="hint">Le bouton “Non” a l’air timide…</div>
+  <div class="yay" id="yay">YAAAY 💜🎉</div>
+</div>
+
+<script>
+  const non = document.getElementById("non");
+  const zone = document.getElementById("zone");
+  const hint = document.getElementById("hint");
+
+  function moveNon(){
+    const z = zone.getBoundingClientRect();
+    const b = non.getBoundingClientRect();
+    const x = Math.random() * (z.width - b.width);
+    const y = Math.random() * (z.height - b.height);
+    non.style.left = x + "px";
+    non.style.top = y + "px";
+
+    const msgs = [
+      "Raté 😅",
+      "Encore essayé…",
+      "Presque 👀",
+      "Nope 🙃"
+    ];
+    hint.textContent = msgs[Math.floor(Math.random()*msgs.length)];
+  }
+
+  non.addEventListener("mouseenter", moveNon);
+  non.addEventListener("touchstart", e => { e.preventDefault(); moveNon(); }, {passive:false});
+
+  const canvas = document.getElementById("fx");
+  const ctx = canvas.getContext("2d");
+  function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+  addEventListener("resize", resize); resize();
+
+  let particles = [];
+  function confetti(){
+    for(let i=0;i<200;i++){
+      particles.push({
+        x:innerWidth/2,
+        y:innerHeight/2,
+        vx:(Math.random()-0.5)*8,
+        vy:(Math.random()-1.2)*8,
+        life:80+Math.random()*60
+      });
+    }
+  }
+
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles = particles.filter(p=>p.life>0);
+    particles.forEach(p=>{
+      p.life--;
+      p.vy += 0.08;
+      p.x += p.vx;
+      p.y += p.vy;
+      ctx.fillStyle = `hsl(${p.life*4} 90% 60%)`;
+      ctx.fillRect(p.x,p.y,4,4);
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  document.getElementById("oui").onclick = () => {
+    document.getElementById("yay").style.display = "block";
+    non.style.display = "none";
+    hint.textContent = "";
+    confetti();
+    setTimeout(confetti, 300);
+  };
+</script>
+</body>
+</html>
